@@ -1,0 +1,32 @@
+(* MiniLang variant: d1=8, d2=6. ^ right-associative; xor and % added. *)
+Program          = Expression, EOF ;
+
+Expression       = LetExpression | IfExpression | OrExpression ;
+
+LetExpression    = "let", ( "fun", Identifier, "(", Identifier, ")", "=", Expression, "in", Expression
+                              | Identifier, "=", Expression, "in", Expression ) ;
+
+IfExpression     = "if", Expression, "then", Expression, "else", Expression ;
+
+OrExpression     = XorExpression, { "or", XorExpression } ;
+
+XorExpression    = AndExpression, { "xor", AndExpression } ;
+
+AndExpression    = NotExpression, { "and", NotExpression } ;
+
+NotExpression    = "not", NotExpression | Comparison ;
+
+Comparison       = AddExpression, [ ( "<" | "==" ), AddExpression ] ;
+
+AddExpression    = MultiplyExpression, { ( "+" | "-" ), MultiplyExpression } ;
+
+MultiplyExpression = PowerExpression, { ( "*" | "/" | "%" ), PowerExpression } ;
+
+PowerExpression  = Primary, [ "^", PowerExpression ] ;
+
+Primary          = Integer | "true" | "false" | Identifier, [ "(", Expression, ")" ] | "(", Expression, ")" ;
+
+Identifier       = Letter, { Letter | Digit | "_" } ;
+
+Integer          = Digit, { Digit } ;
+
