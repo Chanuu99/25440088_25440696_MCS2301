@@ -1,54 +1,118 @@
-=== tests\25440088\modulo.ml
+=== tests/25440088/modulo.ml
+# The modulo construct has the same precedence and associativity as * and /.
 # expect ast: (+ (* (% 7 3) 2) 1)
+# expect check: OK
+# expect static: 3
+# expect dynamic: 3
 7 % 3 * 2 + 1
 
-$ java -jar minilang.jar ast tests\25440088\modulo.ml
+$ java -jar minilang.jar ast tests/25440088/modulo.ml
 (+ (* (% 7 3) 2) 1)
 [PASS] expected: (+ (* (% 7 3) 2) 1)
 
-=== tests\25440088\original_features.ml
+$ java -jar minilang.jar check tests/25440088/modulo.ml
+OK
+[PASS] expected: OK
+
+$ java -jar minilang.jar run tests/25440088/modulo.ml --scope=static
+3
+[PASS] expected: 3
+
+$ java -jar minilang.jar run tests/25440088/modulo.ml --scope=dynamic
+3
+[PASS] expected: 3
+
+=== tests/25440088/original_features.ml
+# Core-language test: let, comparison, conditional, addition and subtraction.
 # expect ast: (let x 5 (let y 10 (if (< x y) (+ x y) (- x y))))
+# expect check: OK
+# expect static: 15
+# expect dynamic: 15
 let x = 5 in
 let y = 10 in
 if x < y then x + y else x - y
 
-$ java -jar minilang.jar ast tests\25440088\original_features.ml
+$ java -jar minilang.jar ast tests/25440088/original_features.ml
 (let x 5 (let y 10 (if (< x y) (+ x y) (- x y))))
 [PASS] expected: (let x 5 (let y 10 (if (< x y) (+ x y) (- x y))))
 
-=== tests\25440088\parse_error_missing_operand.ml
+$ java -jar minilang.jar check tests/25440088/original_features.ml
+OK
+[PASS] expected: OK
+
+$ java -jar minilang.jar run tests/25440088/original_features.ml --scope=static
+15
+[PASS] expected: 15
+
+$ java -jar minilang.jar run tests/25440088/original_features.ml --scope=dynamic
+15
+[PASS] expected: 15
+
+=== tests/25440088/parse_error_missing_operand.ml
 # expect ast: PARSE ERROR
 5 + * 3
 
-$ java -jar minilang.jar ast tests\25440088\parse_error_missing_operand.ml
+$ java -jar minilang.jar ast tests/25440088/parse_error_missing_operand.ml
 PARSE ERROR at 2:5: expected expression
 [PASS] expected: PARSE ERROR
 
-=== tests\25440088\parse_error_missing_parenthesis.ml
+=== tests/25440088/parse_error_missing_parenthesis.ml
 # expect ast: PARSE ERROR
 (5 + 3
 
-$ java -jar minilang.jar ast tests\25440088\parse_error_missing_parenthesis.ml
+$ java -jar minilang.jar ast tests/25440088/parse_error_missing_parenthesis.ml
 PARSE ERROR at 2:7: expected )
 [PASS] expected: PARSE ERROR
 
-=== tests\25440088\power.ml
+=== tests/25440088/power.ml
+# Right-associative exponentiation and arithmetic precedence.
 # expect ast: (- (- (^ 2 (^ 3 2)) 4) (* 1 8))
+# expect check: OK
+# expect static: 500
+# expect dynamic: 500
 2 ^ 3 ^ 2 - 4 - 1 * 8
 
-$ java -jar minilang.jar ast tests\25440088\power.ml
+$ java -jar minilang.jar ast tests/25440088/power.ml
 (- (- (^ 2 (^ 3 2)) 4) (* 1 8))
 [PASS] expected: (- (- (^ 2 (^ 3 2)) 4) (* 1 8))
 
-=== tests\25440088\xor.ml
+$ java -jar minilang.jar check tests/25440088/power.ml
+OK
+[PASS] expected: OK
+
+$ java -jar minilang.jar run tests/25440088/power.ml --scope=static
+500
+[PASS] expected: 500
+
+$ java -jar minilang.jar run tests/25440088/power.ml --scope=dynamic
+500
+[PASS] expected: 500
+
+=== tests/25440088/xor.ml
+# XOR is between or and and, and is left-associative.
 # expect ast: (or true (xor false (and true false)))
+# expect check: OK
+# expect static: true
+# expect dynamic: true
 true or false xor true and false
 
-$ java -jar minilang.jar ast tests\25440088\xor.ml
+$ java -jar minilang.jar ast tests/25440088/xor.ml
 (or true (xor false (and true false)))
 [PASS] expected: (or true (xor false (and true false)))
 
-=== tests\25440696\09_scope_x.ml
+$ java -jar minilang.jar check tests/25440088/xor.ml
+OK
+[PASS] expected: OK
+
+$ java -jar minilang.jar run tests/25440088/xor.ml --scope=static
+true
+[PASS] expected: true
+
+$ java -jar minilang.jar run tests/25440088/xor.ml --scope=dynamic
+true
+[PASS] expected: true
+
+=== tests/25440696/09_scope_x.ml
 # expect ast: (let x 2 (fun f n (* n x) (let x 7 (call f 3))))
 # expect check: OK
 # expect static: 6
@@ -58,23 +122,23 @@ let fun f(n) = n * x in
 let x = 7 in
 f(3)
 
-$ java -jar minilang.jar ast tests\25440696\09_scope_x.ml
+$ java -jar minilang.jar ast tests/25440696/09_scope_x.ml
 (let x 2 (fun f n (* n x) (let x 7 (call f 3))))
 [PASS] expected: (let x 2 (fun f n (* n x) (let x 7 (call f 3))))
 
-$ java -jar minilang.jar check tests\25440696\09_scope_x.ml
+$ java -jar minilang.jar check tests/25440696/09_scope_x.ml
 OK
 [PASS] expected: OK
 
-$ java -jar minilang.jar run tests\25440696\09_scope_x.ml --scope=static
+$ java -jar minilang.jar run tests/25440696/09_scope_x.ml --scope=static
 6
 [PASS] expected: 6
 
-$ java -jar minilang.jar run tests\25440696\09_scope_x.ml --scope=dynamic
+$ java -jar minilang.jar run tests/25440696/09_scope_x.ml --scope=dynamic
 21
 [PASS] expected: 21
 
-=== tests\25440696\10_scope_base.ml
+=== tests/25440696/10_scope_base.ml
 # expect ast: (let base 2 (fun calc n (* n base) (let base 9 (call calc 3))))
 # expect check: OK
 # expect static: 6
@@ -85,66 +149,147 @@ let fun calc(n) = n * base in
 let base = 9 in
 calc(3)
 
-$ java -jar minilang.jar ast tests\25440696\10_scope_base.ml
+$ java -jar minilang.jar ast tests/25440696/10_scope_base.ml
 (let base 2 (fun calc n (* n base) (let base 9 (call calc 3))))
 [PASS] expected: (let base 2 (fun calc n (* n base) (let base 9 (call calc 3))))
 
-$ java -jar minilang.jar check tests\25440696\10_scope_base.ml
+$ java -jar minilang.jar check tests/25440696/10_scope_base.ml
 OK
 [PASS] expected: OK
 
-$ java -jar minilang.jar run tests\25440696\10_scope_base.ml --scope=static
+$ java -jar minilang.jar run tests/25440696/10_scope_base.ml --scope=static
 6
 [PASS] expected: 6
 
-$ java -jar minilang.jar run tests\25440696\10_scope_base.ml --scope=dynamic
+$ java -jar minilang.jar run tests/25440696/10_scope_base.ml --scope=dynamic
 27
 [PASS] expected: 27
 
-=== tests\25440696\11_type_error_if.ml
+=== tests/25440696/11_type_error_if.ml
 # expect ast: (if (< 1 2) 3 false)
 # expect check: TYPE ERROR
 
 if 1 < 2 then 3 else false
 
-$ java -jar minilang.jar ast tests\25440696\11_type_error_if.ml
+$ java -jar minilang.jar ast tests/25440696/11_type_error_if.ml
 (if (< 1 2) 3 false)
 [PASS] expected: (if (< 1 2) 3 false)
 
-$ java -jar minilang.jar check tests\25440696\11_type_error_if.ml
+$ java -jar minilang.jar check tests/25440696/11_type_error_if.ml
 TYPE ERROR: if branches must have the same type (found int and bool)
 [PASS] expected: TYPE ERROR
 
-=== tests\25440696\12_type_error_function.ml
+=== tests/25440696/12_type_error_function.ml
 # expect ast: (fun inc n (+ n 1) (call inc true))
 # expect check: TYPE ERROR
 
 let fun inc(n) = n + 1 in inc(true)
 
-$ java -jar minilang.jar ast tests\25440696\12_type_error_function.ml
+$ java -jar minilang.jar ast tests/25440696/12_type_error_function.ml
 (fun inc n (+ n 1) (call inc true))
 [PASS] expected: (fun inc n (+ n 1) (call inc true))
 
-$ java -jar minilang.jar check tests\25440696\12_type_error_function.ml
+$ java -jar minilang.jar check tests/25440696/12_type_error_function.ml
 TYPE ERROR: function argument requires int, found bool
 [PASS] expected: TYPE ERROR
 
-=== tests\25440696\15_runtime_error_modulo_zero.ml
+=== tests/25440696/15_runtime_error_modulo_zero.ml
+# Modulo by zero is a run-time error in both scoping modes.
 # expect ast: (% 7 0)
 # expect check: OK
-# expect run: RUNTIME ERROR
-
+# expect static: RUNTIME ERROR: modulo by zero
+# expect dynamic: RUNTIME ERROR: modulo by zero
 7 % 0
 
-$ java -jar minilang.jar ast tests\25440696\15_runtime_error_modulo_zero.ml
+$ java -jar minilang.jar ast tests/25440696/15_runtime_error_modulo_zero.ml
 (% 7 0)
 [PASS] expected: (% 7 0)
 
-$ java -jar minilang.jar check tests\25440696\15_runtime_error_modulo_zero.ml
+$ java -jar minilang.jar check tests/25440696/15_runtime_error_modulo_zero.ml
 OK
 [PASS] expected: OK
 
-=== tests\public\01_arithmetic.ml
+$ java -jar minilang.jar run tests/25440696/15_runtime_error_modulo_zero.ml --scope=static
+RUNTIME ERROR: modulo by zero
+[PASS] expected: RUNTIME ERROR: modulo by zero
+
+$ java -jar minilang.jar run tests/25440696/15_runtime_error_modulo_zero.ml --scope=dynamic
+RUNTIME ERROR: modulo by zero
+[PASS] expected: RUNTIME ERROR: modulo by zero
+
+=== tests/25440696/16_runtime_error_division_zero.ml
+# Division by zero is a run-time error in both scoping modes.
+# expect ast: (/ 7 0)
+# expect check: OK
+# expect static: RUNTIME ERROR: division by zero
+# expect dynamic: RUNTIME ERROR: division by zero
+7 / 0
+
+$ java -jar minilang.jar ast tests/25440696/16_runtime_error_division_zero.ml
+(/ 7 0)
+[PASS] expected: (/ 7 0)
+
+$ java -jar minilang.jar check tests/25440696/16_runtime_error_division_zero.ml
+OK
+[PASS] expected: OK
+
+$ java -jar minilang.jar run tests/25440696/16_runtime_error_division_zero.ml --scope=static
+RUNTIME ERROR: division by zero
+[PASS] expected: RUNTIME ERROR: division by zero
+
+$ java -jar minilang.jar run tests/25440696/16_runtime_error_division_zero.ml --scope=dynamic
+RUNTIME ERROR: division by zero
+[PASS] expected: RUNTIME ERROR: division by zero
+
+=== tests/25440696/17_runtime_error_negative_exponent.ml
+# A negative exponent is a run-time error in both scoping modes.
+# expect ast: (^ 2 (- 0 1))
+# expect check: OK
+# expect static: RUNTIME ERROR: negative exponent
+# expect dynamic: RUNTIME ERROR: negative exponent
+2 ^ (0 - 1)
+
+$ java -jar minilang.jar ast tests/25440696/17_runtime_error_negative_exponent.ml
+(^ 2 (- 0 1))
+[PASS] expected: (^ 2 (- 0 1))
+
+$ java -jar minilang.jar check tests/25440696/17_runtime_error_negative_exponent.ml
+OK
+[PASS] expected: OK
+
+$ java -jar minilang.jar run tests/25440696/17_runtime_error_negative_exponent.ml --scope=static
+RUNTIME ERROR: negative exponent
+[PASS] expected: RUNTIME ERROR: negative exponent
+
+$ java -jar minilang.jar run tests/25440696/17_runtime_error_negative_exponent.ml --scope=dynamic
+RUNTIME ERROR: negative exponent
+[PASS] expected: RUNTIME ERROR: negative exponent
+
+=== tests/25440696/18_modulo_negative_left_operand.ml
+# The remainder has the sign of the left operand.
+# expect ast: (% (- 0 7) 2)
+# expect check: OK
+# expect static: -1
+# expect dynamic: -1
+(0 - 7) % 2
+
+$ java -jar minilang.jar ast tests/25440696/18_modulo_negative_left_operand.ml
+(% (- 0 7) 2)
+[PASS] expected: (% (- 0 7) 2)
+
+$ java -jar minilang.jar check tests/25440696/18_modulo_negative_left_operand.ml
+OK
+[PASS] expected: OK
+
+$ java -jar minilang.jar run tests/25440696/18_modulo_negative_left_operand.ml --scope=static
+-1
+[PASS] expected: -1
+
+$ java -jar minilang.jar run tests/25440696/18_modulo_negative_left_operand.ml --scope=dynamic
+-1
+[PASS] expected: -1
+
+=== tests/public/01_arithmetic.ml
 # Precedence of + - * / and a single ^
 # expect ast: (- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
 # expect check: OK
@@ -152,23 +297,23 @@ OK
 # expect dynamic: 17
 1 + 2 * 3 ^ 2 - 8 / 4
 
-$ java -jar minilang.jar ast tests\public\01_arithmetic.ml
+$ java -jar minilang.jar ast tests/public/01_arithmetic.ml
 (- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
 [PASS] expected: (- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
 
-$ java -jar minilang.jar check tests\public\01_arithmetic.ml
+$ java -jar minilang.jar check tests/public/01_arithmetic.ml
 OK
 [PASS] expected: OK
 
-$ java -jar minilang.jar run tests\public\01_arithmetic.ml --scope=static
+$ java -jar minilang.jar run tests/public/01_arithmetic.ml --scope=static
 17
 [PASS] expected: 17
 
-$ java -jar minilang.jar run tests\public\01_arithmetic.ml --scope=dynamic
+$ java -jar minilang.jar run tests/public/01_arithmetic.ml --scope=dynamic
 17
 [PASS] expected: 17
 
-=== tests\public\02_let_if.ml
+=== tests/public/02_let_if.ml
 # let, if, comparison and boolean operators
 # expect ast: (let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
 # expect check: OK
@@ -177,23 +322,23 @@ $ java -jar minilang.jar run tests\public\01_arithmetic.ml --scope=dynamic
 let x = 5 in
 if x < 10 and not (x == 3) then x * 2 else 0
 
-$ java -jar minilang.jar ast tests\public\02_let_if.ml
+$ java -jar minilang.jar ast tests/public/02_let_if.ml
 (let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
 [PASS] expected: (let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
 
-$ java -jar minilang.jar check tests\public\02_let_if.ml
+$ java -jar minilang.jar check tests/public/02_let_if.ml
 OK
 [PASS] expected: OK
 
-$ java -jar minilang.jar run tests\public\02_let_if.ml --scope=static
+$ java -jar minilang.jar run tests/public/02_let_if.ml --scope=static
 10
 [PASS] expected: 10
 
-$ java -jar minilang.jar run tests\public\02_let_if.ml --scope=dynamic
+$ java -jar minilang.jar run tests/public/02_let_if.ml --scope=dynamic
 10
 [PASS] expected: 10
 
-=== tests\public\03_scoping.ml
+=== tests/public/03_scoping.ml
 # Static vs dynamic scoping (the example in the assignment brief)
 # expect ast: (let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
 # expect check: OK
@@ -206,43 +351,43 @@ if scale(2) < 10 and not (rate == 0)
 then scale(2) + 1
 else 0
 
-$ java -jar minilang.jar ast tests\public\03_scoping.ml
+$ java -jar minilang.jar ast tests/public/03_scoping.ml
 (let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
 [PASS] expected: (let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
 
-$ java -jar minilang.jar check tests\public\03_scoping.ml
+$ java -jar minilang.jar check tests/public/03_scoping.ml
 OK
 [PASS] expected: OK
 
-$ java -jar minilang.jar run tests\public\03_scoping.ml --scope=static
+$ java -jar minilang.jar run tests/public/03_scoping.ml --scope=static
 7
 [PASS] expected: 7
 
-$ java -jar minilang.jar run tests\public\03_scoping.ml --scope=dynamic
+$ java -jar minilang.jar run tests/public/03_scoping.ml --scope=dynamic
 0
 [PASS] expected: 0
 
-=== tests\public\04_type_error.ml
+=== tests/public/04_type_error.ml
 # Branches of an if have different types
 # expect ast: (if (< 1 2) 3 false)
 # expect check: TYPE ERROR
 if 1 < 2 then 3 else false
 
-$ java -jar minilang.jar ast tests\public\04_type_error.ml
+$ java -jar minilang.jar ast tests/public/04_type_error.ml
 (if (< 1 2) 3 false)
 [PASS] expected: (if (< 1 2) 3 false)
 
-$ java -jar minilang.jar check tests\public\04_type_error.ml
+$ java -jar minilang.jar check tests/public/04_type_error.ml
 TYPE ERROR: if branches must have the same type (found int and bool)
 [PASS] expected: TYPE ERROR
 
-=== tests\public\05_parse_error.ml
+=== tests/public/05_parse_error.ml
 # Missing 'in' after the let binding
 # expect ast: PARSE ERROR at 3:11
 let x = 3 x + 1
 
-$ java -jar minilang.jar ast tests\public\05_parse_error.ml
+$ java -jar minilang.jar ast tests/public/05_parse_error.ml
 PARSE ERROR at 3:11: expected in
 [PASS] expected: PARSE ERROR at 3:11
 
-35/35 passed
+61/61 passed
