@@ -54,10 +54,11 @@ public final class Parser {
         }
 
         Token token = peek();
+
         throw MiniLangException.parse(
-                token.line(),
-                token.col(),
-                value != null ? value : kind.toLowerCase()
+            token.line(),
+            token.col(),
+            value != null ? value : kind.toLowerCase()
         );
     }
 
@@ -88,10 +89,10 @@ public final class Parser {
                 expect("KEYWORD", "in");
 
                 return new Ast.FunDef(
-                        name,
-                        parameter,
-                        functionBody,
-                        parseExpr()
+                    name,
+                    parameter,
+                    functionBody,
+                    parseExpr()
                 );
             }
 
@@ -114,7 +115,11 @@ public final class Parser {
             expect("KEYWORD", "else");
             Ast elseBranch = parseExpr();
 
-            return new Ast.If(condition, thenBranch, elseBranch);
+            return new Ast.If(
+                condition,
+                thenBranch,
+                elseBranch
+            );
         }
 
         return parseOr();
@@ -125,7 +130,7 @@ public final class Parser {
 
         while (match("KEYWORD", "or")) {
             expression = new Ast.BinOp(
-                    "or", expression, parseXor()
+                "or", expression, parseXor()
             );
         }
 
@@ -137,7 +142,7 @@ public final class Parser {
 
         while (match("KEYWORD", "xor")) {
             expression = new Ast.BinOp(
-                    "xor", expression, parseAnd()
+                "xor", expression, parseAnd()
             );
         }
 
@@ -149,7 +154,7 @@ public final class Parser {
 
         while (match("KEYWORD", "and")) {
             expression = new Ast.BinOp(
-                    "and", expression, parseNot()
+                "and", expression, parseNot()
             );
         }
 
@@ -168,11 +173,15 @@ public final class Parser {
         Ast expression = parseAdd();
 
         if (match("OP", "<")) {
-            return new Ast.BinOp("<", expression, parseAdd());
+            return new Ast.BinOp(
+                "<", expression, parseAdd()
+            );
         }
 
         if (match("OP", "==")) {
-            return new Ast.BinOp("==", expression, parseAdd());
+            return new Ast.BinOp(
+                "==", expression, parseAdd()
+            );
         }
 
         return expression;
@@ -184,11 +193,11 @@ public final class Parser {
         while (true) {
             if (match("OP", "+")) {
                 expression = new Ast.BinOp(
-                        "+", expression, parseMul()
+                    "+", expression, parseMul()
                 );
             } else if (match("OP", "-")) {
                 expression = new Ast.BinOp(
-                        "-", expression, parseMul()
+                    "-", expression, parseMul()
                 );
             } else {
                 return expression;
@@ -197,20 +206,20 @@ public final class Parser {
     }
 
     private Ast parseMul() {
-        Ast expression = parseUnary();
+        Ast expression = parsePower();
 
         while (true) {
             if (match("OP", "*")) {
                 expression = new Ast.BinOp(
-                        "*", expression, parseUnary()
+                    "*", expression, parsePower()
                 );
             } else if (match("OP", "/")) {
                 expression = new Ast.BinOp(
-                        "/", expression, parseUnary()
+                    "/", expression, parsePower()
                 );
             } else if (match("OP", "%")) {
                 expression = new Ast.BinOp(
-                        "%", expression, parseUnary()
+                    "%", expression, parsePower()
                 );
             } else {
                 return expression;
@@ -218,21 +227,16 @@ public final class Parser {
         }
     }
 
-    private Ast parseUnary() {
-        if (match("OP", "-")) {
-            return new Ast.Neg(parseUnary());
-        }
-
-        return parsePower();
-    }
-
-    // The recursive right operand makes ^ right-associative.
+    /*
+     * Recursive right operand makes exponentiation
+     * right-associative.
+     */
     private Ast parsePower() {
         Ast expression = parsePrimary();
 
         if (match("OP", "^")) {
             expression = new Ast.BinOp(
-                    "^", expression, parseUnary()
+                "^", expression, parsePower()
             );
         }
 
@@ -243,7 +247,7 @@ public final class Parser {
 
         if (check("INT", null)) {
             return new Ast.Num(
-                    Integer.parseInt(advance().value())
+                Integer.parseInt(advance().value())
             );
         }
 
@@ -261,6 +265,7 @@ public final class Parser {
             if (match("OP", "(")) {
                 Ast argument = parseExpr();
                 expect("OP", ")");
+
                 return new Ast.Call(name, argument);
             }
 
@@ -270,15 +275,16 @@ public final class Parser {
         if (match("OP", "(")) {
             Ast expression = parseExpr();
             expect("OP", ")");
+
             return expression;
         }
 
         Token token = peek();
 
         throw MiniLangException.parse(
-                token.line(),
-                token.col(),
-                "expression"
+            token.line(),
+            token.col(),
+            "expression"
         );
     }
 }
