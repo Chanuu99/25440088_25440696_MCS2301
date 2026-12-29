@@ -1,0 +1,16 @@
+Member 1 Index Number: 25440088
+Member 2 Index Number: 25440696
+
+d1 = 8
+d2 = 6
+
+Power operator:
+^ is right-associative.
+
+Additional construct A:
+xor is between or and and.
+xor is left-associative.
+
+Additional construct B:
+% has the same precedence as * and /.
+% is left-associative.

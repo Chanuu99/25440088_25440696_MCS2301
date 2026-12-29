@@ -1,0 +1,50 @@
+
+program          = expression, EOF ;
+
+expression       = let_expression
+                 | if_expression
+                 | or_expression ;
+
+let_expression   = "let", "fun", IDENT, "(", IDENT, ")",
+                   "=", expression, "in", expression
+                 | "let", IDENT, "=", expression,
+                   "in", expression ;
+
+if_expression    = "if", expression, "then",
+                   expression, "else", expression ;
+
+or_expression    = xor_expression, { "or", xor_expression } ;
+
+xor_expression   = and_expression, { "xor", and_expression } ;
+
+and_expression   = not_expression, { "and", not_expression } ;
+
+not_expression   = "not", not_expression
+                 | comparison ;
+
+comparison       = additive, [ ("<" | "=="), additive ] ;
+
+additive         = multiplicative, { ("+" | "-"), multiplicative } ;
+
+multiplicative   = unary, { ("*" | "/" | "%"), unary } ;
+
+unary            = "-", unary
+                 | power ;
+
+power            = primary, [ "^", unary ] ;
+
+primary          = INTEGER
+                 | "true"
+                 | "false"
+                 | IDENT, [ "(", expression, ")" ]
+                 | "(", expression, ")" ;
+
+IDENT            = letter, { letter | digit | "_" } ;
+
+INTEGER          = digit, { digit } ;
+
+letter           = "A"…"Z" | "a"…"z" ;
+
+digit            = "0"…"9" ;
+
+EOF              = end of input ;
