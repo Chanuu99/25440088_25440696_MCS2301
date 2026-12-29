@@ -40,14 +40,6 @@ $ java -jar minilang.jar ast tests\25440088\power.ml
 (- (- (^ 2 (^ 3 2)) 4) (* 1 8))
 [PASS] expected: (- (- (^ 2 (^ 3 2)) 4) (* 1 8))
 
-=== tests\25440088\unary_minus.ml
-# expect ast: (+ (neg 5) 3)
--5 + 3
-
-$ java -jar minilang.jar ast tests\25440088\unary_minus.ml
-(+ (neg 5) 3)
-[PASS] expected: (+ (neg 5) 3)
-
 === tests\25440088\xor.ml
 # expect ast: (or true (xor false (and true false)))
 true or false xor true and false
@@ -55,6 +47,59 @@ true or false xor true and false
 $ java -jar minilang.jar ast tests\25440088\xor.ml
 (or true (xor false (and true false)))
 [PASS] expected: (or true (xor false (and true false)))
+
+=== tests\25440696\09_scope_x.ml
+# expect ast: (let x 2 (fun f n (* n x) (let x 7 (call f 3))))
+# expect check: OK
+# expect static: 6
+# expect dynamic: 21
+let x = 2 in
+let fun f(n) = n * x in
+let x = 7 in
+f(3)
+
+$ java -jar minilang.jar ast tests\25440696\09_scope_x.ml
+(let x 2 (fun f n (* n x) (let x 7 (call f 3))))
+[PASS] expected: (let x 2 (fun f n (* n x) (let x 7 (call f 3))))
+
+$ java -jar minilang.jar check tests\25440696\09_scope_x.ml
+OK
+[PASS] expected: OK
+
+$ java -jar minilang.jar run tests\25440696\09_scope_x.ml --scope=static
+6
+[PASS] expected: 6
+
+$ java -jar minilang.jar run tests\25440696\09_scope_x.ml --scope=dynamic
+21
+[PASS] expected: 21
+
+=== tests\25440696\10_scope_base.ml
+# expect ast: (let base 2 (fun calc n (* n base) (let base 9 (call calc 3))))
+# expect check: OK
+# expect static: 6
+# expect dynamic: 27
+
+let base = 2 in
+let fun calc(n) = n * base in
+let base = 9 in
+calc(3)
+
+$ java -jar minilang.jar ast tests\25440696\10_scope_base.ml
+(let base 2 (fun calc n (* n base) (let base 9 (call calc 3))))
+[PASS] expected: (let base 2 (fun calc n (* n base) (let base 9 (call calc 3))))
+
+$ java -jar minilang.jar check tests\25440696\10_scope_base.ml
+OK
+[PASS] expected: OK
+
+$ java -jar minilang.jar run tests\25440696\10_scope_base.ml --scope=static
+6
+[PASS] expected: 6
+
+$ java -jar minilang.jar run tests\25440696\10_scope_base.ml --scope=dynamic
+27
+[PASS] expected: 27
 
 === tests\25440696\11_type_error_if.ml
 # expect ast: (if (< 1 2) 3 false)
@@ -200,4 +245,4 @@ $ java -jar minilang.jar ast tests\public\05_parse_error.ml
 PARSE ERROR at 3:11: expected in
 [PASS] expected: PARSE ERROR at 3:11
 
-28/28 passed
+35/35 passed
