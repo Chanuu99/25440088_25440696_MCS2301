@@ -13,25 +13,22 @@ let_expression   = "let", "fun", IDENT, "(", IDENT, ")",
 if_expression    = "if", expression, "then",
                    expression, "else", expression ;
 
-or_expression    = xor_expression, { "or", xor_expression } ;
+or_expression   = xor_expression, { "or", xor_expression } ;
 
-xor_expression   = and_expression, { "xor", and_expression } ;
+xor_expression  = and_expression, { "xor", and_expression } ;
 
-and_expression   = not_expression, { "and", not_expression } ;
+and_expression  = not_expression, { "and", not_expression } ;
 
-not_expression   = "not", not_expression
-                 | comparison ;
+not_expression  = "not", not_expression
+                | comparison ;
 
-comparison       = additive, [ ("<" | "=="), additive ] ;
+comparison      = additive, [ ("<" | "=="), additive ] ;
 
-additive         = multiplicative, { ("+" | "-"), multiplicative } ;
+additive        = multiplicative, { ("+" | "-"), multiplicative } ;
 
-multiplicative   = unary, { ("*" | "/" | "%"), unary } ;
+multiplicative   = power, { ("*" | "/" | "%"), power } ;
 
-unary            = "-", unary
-                 | power ;
-
-power            = primary, [ "^", unary ] ;
+power            = primary, [ "^", power ] ;
 
 primary          = INTEGER
                  | "true"
