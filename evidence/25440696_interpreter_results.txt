@@ -1,0 +1,12 @@
+Static and Dynamic Scoping Verification
+09_scope_x.ml
+Static: 6
+Dynamic: 21
+10_scope_base.ml
+Static: 6
+Dynamic: 27
+Runtime Error Verification
+15_runtime_error_modulo_zero.ml
+Static: RUNTIME ERROR: modulo by zero
+Dynamic: RUNTIME ERROR: modulo by zero
+has context menu
