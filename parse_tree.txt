@@ -1,5 +1,29 @@
-[expression [or_expression [xor_expression [and_expression [not_expression [comparison [additive [additive [additive [multiplicative [power [primary '2']]]] '-' [multiplicative [power [primary '4']]]] '-' [multiplicative [multiplicative [power [primary '1']]] '*' [power [primary '8']]]]]]]]]]
 
-[expression [or_expression [xor_expression [and_expression [not_expression [comparison [additive [multiplicative [power [primary 'true']]]]]]]] 'or' [xor_expression [and_expression [and_expression [not_expression [comparison [additive [multiplicative [power [primary 'false']]]]]]] 'xor' [and_expression [and_expression [not_expression [comparison [additive [multiplicative [power [primary 'true']]]]]]] 'and' [not_expression [comparison [additive [multiplicative [power [primary 'false']]]]]]]]]]]
+PARSE TREE 1 – EXPONENTIATION
 
-[expression [or_expression [xor_expression [and_expression [not_expression [comparison [additive [additive [multiplicative [multiplicative [power [primary '7']]] '%' [power [primary '3']]] '*' [power [primary '2']]] '+' [multiplicative [power [primary '1']]]]]]]]]]
+Source: 2 ^ 3 ^ 2 - 4 - 1 * 8
+
+[expression [or_expression [xor_expression [and_expression [not_expression [comparison [additive [multiplicative [power [primary '2'] '^' [power [primary '3'] '^' [power [primary '2']]]]] '-' [multiplicative [power [primary '4']]] '-' [multiplicative [power [primary '1']] '*' [power [primary '8']]]]]]]]]]]
+
+Expected AST:
+(- (- (^ 2 (^ 3 2)) 4) (* 1 8))
+
+
+PARSE TREE 2 – XOR
+
+Source: true or false xor true and false
+
+[expression [or_expression [xor_expression [and_expression [not_expression [comparison [additive [multiplicative [power [primary 'true']]]]]]]] 'or' [xor_expression [and_expression [not_expression [comparison [additive [multiplicative [power [primary 'false']]]]]]] 'xor' [and_expression [not_expression [comparison [additive [multiplicative [power [primary 'true']]]]]] 'and' [not_expression [comparison [additive [multiplicative [power [primary 'false']]]]]]]]]]
+
+Expected AST:
+(or true (xor false (and true false)))
+
+
+PARSE TREE 3 – MODULO
+
+Source: 7 % 3 * 2 + 1
+
+[expression [or_expression [xor_expression [and_expression [not_expression [comparison [additive [multiplicative [power [primary '7']] '%' [power [primary '3']] '*' [power [primary '2']]] '+' [multiplicative [power [primary '1']]]]]]]]]]
+
+Expected AST:
+(+ (* (% 7 3) 2) 1)
